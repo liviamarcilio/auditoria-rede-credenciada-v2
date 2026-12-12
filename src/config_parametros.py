@@ -10,6 +10,10 @@ TABELA_BRONZE_OS = f"{CATALOGO}.{SCHEMA_BRONZE}.os_bruta"
 TABELA_SILVER_OS = f"{CATALOGO}.{SCHEMA_SILVER}.os_tratada"
 TABELA_QUARENTENA_SILVER = f"{CATALOGO}.{SCHEMA_SILVER}.os_quarentena"
 TABELA_GOLD_INDICADORES = f"{CATALOGO}.{SCHEMA_GOLD}.indicadores_auditoria"
+TABELA_GOLD_RL = f"{CATALOGO}.{SCHEMA_GOLD}.previsoes_regressao_logistica"
+TABELA_GOLD_PRIORIZACAO = f"{CATALOGO}.{SCHEMA_GOLD}.priorizacao_risco"
+TABELA_GOLD_ESTATISTICA = f"{CATALOGO}.{SCHEMA_GOLD}.estatistica_resumo"
+TABELA_GOLD_RELATORIO = f"{CATALOGO}.{SCHEMA_GOLD}.relatorio_executivo_auditoria"
 
 # 2. Volume e janela temporal do dataset sintetico (PDCA - secao 1.7)
 DATA_INICIO = "2024-09-01"
