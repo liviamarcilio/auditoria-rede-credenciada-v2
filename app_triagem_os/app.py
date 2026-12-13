@@ -74,6 +74,13 @@ CATEGORIAS = [
 REGIOES = ["Sudeste", "Nordeste", "Sul", "Centro-Oeste", "Norte"]
 
 
+def exibir_dataframe_seguro(df: pd.DataFrame):
+  try:
+    st.dataframe(df, use_container_width=True)
+  except TypeError:
+    st.dataframe(df)
+
+
 def salvar_no_unity_catalog(registro: dict) -> tuple[bool, str]:
   host = (
       (
@@ -113,7 +120,22 @@ def salvar_no_unity_catalog(registro: dict) -> tuple[bool, str]:
                         """)
           cur.execute(
               f"""
-                        INSERT INTO {CATALOGO_TABELA} VALUES (
+                        INSERT INTO {CATALOGO_TABELA} (
+                            data_envio,
+                            os_id,
+                            oficina,
+                            regiao,
+                            categoria_servico,
+                            tipo_manutencao,
+                            valor_referencia,
+                            valor_cobrado,
+                            sobrepreco_reais,
+                            desvio_pct,
+                            flag_anomalia,
+                            status_triagem,
+                            justificativa_triagem,
+                            observacao_texto
+                        ) VALUES (
                             CURRENT_TIMESTAMP(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                         )
                         """,
@@ -218,4 +240,4 @@ if enviado:
       st.info(msg_db)
     else:
       st.warning(msg_db)
-      st.dataframe(pd.DataFrame([registro]), width="stretch")
+      exibir_dataframe_seguro(pd.DataFrame([registro]))
