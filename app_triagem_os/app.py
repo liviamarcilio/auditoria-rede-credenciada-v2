@@ -6,12 +6,11 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(
-    page_title="Triagem de OS — Ticket Log | Edenred",
+    page_title="Envio de OS — Ticket Log | Edenred",
     page_icon="🛠️",
     layout="centered",
 )
 
-# Estilo visual alinhado à identidade Ticket Log / Edenred (#F72717 e #5C0E0B)
 st.markdown(
     """
     <style>
@@ -37,7 +36,6 @@ st.markdown(
 
 
 def carregar_dbsql():
-  """Carrega databricks.sql explicitamente evitando conflito de namespace interno."""
   try:
     return importlib.import_module("databricks.sql")
   except ImportError:
@@ -54,10 +52,10 @@ with col_logo:
   if LOGO_PATH.exists():
     st.image(str(LOGO_PATH), width=140)
 with col_titulo:
-  st.title("Triagem de Ordem de Serviço (OS)")
+  st.title("Registro de Ordem de Serviço (OS)")
   st.caption(
-      "Avaliação imediata de sobrepreço frente ao referencial de preço e"
-      " registro para auditoria."
+      "Envio de informações da OS para análise e auditoria da equipe Ticket"
+      " Log / Edenred."
   )
 
 st.divider()
@@ -74,58 +72,6 @@ CATEGORIAS = [
 ]
 
 REGIOES = ["Sudeste", "Nordeste", "Sul", "Centro-Oeste", "Norte"]
-
-
-def avaliar_os(
-    valor_ref: float, valor_cobrado: float, categoria: str, observacao: str
-) -> dict:
-  diferenca = round(valor_cobrado - valor_ref, 2)
-  sobrepreco = round(max(diferenca, 0.0), 2)
-  desvio_pct = (
-      round(((valor_cobrado - valor_ref) / valor_ref) * 100, 2)
-      if valor_ref > 0
-      else 0.0
-  )
-
-  # Regra de triagem alinhada ao foco em sobrepreço positivo
-  anomalia = (
-      (sobrepreco > 0 and desvio_pct >= 20.0)
-      or sobrepreco >= 1000.0
-      or valor_cobrado < 0
-  )
-
-  if valor_cobrado < 0:
-    status = "Inconsistência de valor"
-    justificativa = (
-        f"Valor cobrado negativo (R$ {valor_cobrado:,.2f}) exige verificação"
-        " imediata do lançamento."
-    )
-  elif anomalia:
-    status = "Alerta de anomalia / sobrepreço"
-    justificativa = (
-        f"Cobrança de R$ {valor_cobrado:,.2f} frente à referência de R$"
-        f" {valor_ref:,.2f} gera sobrepreço de R$ {sobrepreco:,.2f}"
-        f" ({desvio_pct:.1f}%) em {categoria}. Encaminhar para auditoria da"
-        " rede credenciada."
-    )
-  else:
-    status = "Dentro do padrão esperado"
-    justificativa = (
-        f"Cobrança de R$ {valor_cobrado:,.2f} frente à referência de R$"
-        f" {valor_ref:,.2f} (diferença de R$ {diferenca:,.2f} /"
-        f" {desvio_pct:.1f}%) sem alerta crítico de sobrepreço."
-    )
-
-  if observacao.strip():
-    justificativa += f" Relato: {observacao.strip()}"
-
-  return {
-      "sobrepreco_reais": sobrepreco,
-      "desvio_pct": desvio_pct,
-      "flag_anomalia": int(anomalia),
-      "status_triagem": status,
-      "justificativa_triagem": justificativa,
-  }
 
 
 def salvar_no_unity_catalog(registro: dict) -> tuple[bool, str]:
@@ -187,11 +133,10 @@ def salvar_no_unity_catalog(registro: dict) -> tuple[bool, str]:
                   registro["observacao_texto"],
               ),
           )
-      return True, f"Registro salvo em `{CATALOGO_TABELA}`."
+      return True, f"OS enviada e registrada em `{CATALOGO_TABELA}`."
     except Exception as exc:
       return False, f"Falha ao gravar em `{CATALOGO_TABELA}`: {exc}"
 
-  # Fallback seguro em /tmp para não interromper o teste do formulário
   csv_fallback = Path("/tmp/os_triagem_app_fallback.csv")
   df_novo = pd.DataFrame([registro])
   if csv_fallback.exists():
@@ -199,21 +144,14 @@ def salvar_no_unity_catalog(registro: dict) -> tuple[bool, str]:
   else:
     df_novo.to_csv(csv_fallback, index=False)
 
-  motivo = (
-      "Pacote `databricks-sql-connector` indisponível no runtime"
-      if dbsql is None
-      else (
-          "Variáveis DATABRICKS_HOST / DATABRICKS_HTTP_PATH / DATABRICKS_TOKEN"
-          " não configuradas"
-      )
-  )
   return False, (
-      f"{motivo}. A avaliação foi exibida e salva temporariamente em"
-      f" `{csv_fallback}`."
+      "Conexão SQL ainda não configurada no ambiente do App. O envio foi"
+      f" registrado temporariamente em `{csv_fallback}` para encaminhamento à"
+      " equipe Ticket Log / Edenred."
   )
 
 
-with st.form("form_triagem_os"):
+with st.form("form_envio_os"):
   col1, col2 = st.columns(2)
   with col1:
     os_id = st.text_input("Número / ID da OS", placeholder="Ex.: OS-2026-9001")
@@ -226,47 +164,24 @@ with st.form("form_triagem_os"):
     tipo_manutencao = st.selectbox(
         "Tipo de manutenção", ["Corretiva", "Preventiva"]
     )
-    valor_referencia = st.number_input(
-        "Valor de referência (R$)", min_value=0.0, value=500.0, step=10.0
+    valor_cobrado = st.number_input(
+        "Valor cobrado na OS (R$)", min_value=0.0, value=840.0, step=10.0
     )
 
-  valor_cobrado = st.number_input(
-      "Valor cobrado na OS (R$)", value=500.0, step=10.0
-  )
   observacao_texto = st.text_area(
       "Observação do serviço / relato",
       placeholder="Descreva peça, mão de obra ou contexto...",
   )
 
-  enviado = st.form_submit_button("Analisar e registrar OS")
+  enviado = st.form_submit_button("Enviar para equipe Ticket Log / Edenred")
 
 if enviado:
   if not os_id.strip() or not oficina.strip():
     st.warning(
         "Preencha o **Número / ID da OS** e a **Oficina credenciada** antes de"
-        " analisar."
+        " enviar."
     )
   else:
-    resultado = avaliar_os(
-        valor_referencia, valor_cobrado, categoria_servico, observacao_texto
-    )
-
-    st.divider()
-    if resultado["flag_anomalia"] == 1:
-      st.error(f"**{resultado['status_triagem']}**")
-    else:
-      st.success(f"**{resultado['status_triagem']}**")
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Sobrepreço (R$)", f"R$ {resultado['sobrepreco_reais']:,.2f}")
-    m2.metric("Desvio (%)", f"{resultado['desvio_pct']:.1f}%")
-    m3.metric(
-        "Alerta de Anomalia",
-        "Sim (1)" if resultado["flag_anomalia"] == 1 else "Não (0)",
-    )
-
-    st.write(resultado["justificativa_triagem"])
-
     registro = {
         "data_envio": datetime.now().isoformat(),
         "os_id": os_id.strip(),
@@ -274,15 +189,33 @@ if enviado:
         "regiao": regiao,
         "categoria_servico": categoria_servico,
         "tipo_manutencao": tipo_manutencao,
-        "valor_referencia": float(valor_referencia),
+        "valor_referencia": None,
         "valor_cobrado": float(valor_cobrado),
-        **resultado,
+        "sobrepreco_reais": None,
+        "desvio_pct": None,
+        "flag_anomalia": None,
+        "status_triagem": "Enviado para auditoria Ticket Log / Edenred",
+        "justificativa_triagem": (
+            f"OS {os_id.strip()} registrada pela oficina {oficina.strip()} com"
+            f" valor cobrado de R$ {valor_cobrado:,.2f} para análise pela"
+            " equipe Ticket Log / Edenred."
+        ),
         "observacao_texto": observacao_texto.strip(),
     }
+
+    st.divider()
+    st.success(
+        f"**OS {registro['os_id']} enviada com sucesso para a equipe da Ticket"
+        " Log / Edenred.**"
+    )
+    st.write(
+        "A ordem de serviço foi encaminhada para avaliação e auditoria conforme"
+        " os critérios da operação."
+    )
 
     ok_db, msg_db = salvar_no_unity_catalog(registro)
     if ok_db:
       st.info(msg_db)
     else:
       st.warning(msg_db)
-      st.dataframe(pd.DataFrame([registro]), use_container_width=True)
+      st.dataframe(pd.DataFrame([registro]), width="stretch")
