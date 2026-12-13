@@ -52,7 +52,7 @@ LOGO_PATH = BASE_DIR / "assets" / "logo-ticket-log.png"
 col_logo, col_titulo = st.columns([1.2, 3.8], vertical_alignment="center")
 with col_logo:
   if LOGO_PATH.exists():
-    st.image(str(LOGO_PATH), width="stretch")
+    st.image(str(LOGO_PATH), width=140)
 with col_titulo:
   st.title("Triagem de Ordem de Serviço (OS)")
   st.caption(
