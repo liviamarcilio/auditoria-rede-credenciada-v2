@@ -76,29 +76,30 @@ Este projeto resolve esse desafio unindo **arquitetura Medalhão (Bronze, Silver
 
 ```text
 auditoria-rede-credenciada-v2/
-├── app_triagem_os/
-│   ├── app.py                                      # Aplicação Streamlit de triagem de OSs
-│   └── app.yaml                                    # Configuração de execução do Databricks App
-├── artifacts/
-│   └── modelo_regressao_logistica/
-│       └── pacote_regressao_logistica.joblib       # Modelo, scaler e metadados de features
-├── notebooks/                                      # Notebooks do pipeline (Bronze, Silver, Gold e ML)
-│   ├── 04_modelo_regressao_logistica.ipynb         # Treinamento e validação da Regressão Logística
-│   └── 05c_gold_avaliar_os_triagem_app.ipynb       # Avaliação em lote (Lakeflow) -> Gold
-├── src/
-│   ├── config_parametros.py                        # Parâmetros centralizados de catálogo e tabelas
-│   └── sql_os_triagem_avaliada.sql                 # DDL/consultas da camada Gold
-└── README.md                                       # Documentação principal do projeto
+├── app_triagem_os/                  # Aplicação Streamlit de triagem/envio de OSs
+├── artifacts/                       # Artefatos salvos (modelo de Regressão Logística e metadados)
+├── docs/                            # Documentação e materiais de apoio do projeto
+├── notebooks/
+│   ├── 00_gerar_dataset
+│   ├── 01_ingestao_bronze_os
+│   ├── 02_limpeza_qualidade_silver
+│   ├── 03_analise_estatistica_gold
+│   ├── 04_modelo_regressao_logistica
+│   ├── 05_auditoria_analise_exploratoria
+│   ├── 05b_gold_relatorio_os_anomalas
+│   ├── 05c_gold_avaliar_os_triagem_app
+│   └── 06_gerar_relatorio_executivo
+├── src/                             # Módulos e parâmetros reutilizáveis do projeto
+└── tests/                           # Testes e validações do pipeline
 ```
 
 ---
 
 ## 🛠️ Stack Tecnológica
 
-* **Plataforma & Governança:** Databricks, Unity Catalog, Delta Lake, Databricks Lakeflow (Jobs), Databricks Apps
-* **Linguagens & Processamento:** Python, PySpark, SQL, Pandas, NumPy
-* **Machine Learning:** Scikit-learn (Regressão Logística, StandardScaler), Joblib
-* **Front-end Analítico:** Streamlit
+* **Plataforma de Dados e IA:** Databricks, Unity Catalog, PySpark, SQL e Lakeflow Jobs, com apoio de IA generativa na interface do Databricks para aceleração de código e depuração sob validação técnica contínua.
+* **Ciência de Dados e Machine Learning:** Python, `pandas`, `numpy`, `scikit-learn` (Regressão Logística e padronização) e `joblib`.
+* **Aplicação e Versionamento:** Streamlit e Git / GitHub.
 
 ---
 
