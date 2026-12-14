@@ -115,3 +115,4 @@ auditoria-rede-credenciada-v2/
 ## 👩‍💻 Autoria
 
 Desenvolvido por **Lívia Marcílio** como projeto final do bootcamp Data Champions 2026 (parceria entre Edenred e Growdev).
+
